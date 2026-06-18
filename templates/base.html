@@ -1,0 +1,342 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Valetudo – Забота о здоровье{% endblock %}</title>
+    <!-- Bootstrap 5 + иконки + Google Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Кастомные стили -->
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        main {
+            flex: 1;
+        }
+        /* Градиентная навигация */
+        .navbar-gradient {
+            background: linear-gradient(135deg, #1e2a6e 0%, #2b3b8c 100%);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .nav-link:hover {
+            transform: translateY(-2px);
+            color: #ffd966 !important;
+        }
+        /* Герой-секция */
+        .hero-gradient {
+            background: linear-gradient(120deg, #0f2b6d 0%, #1b4a8b 100%);
+            border-radius: 0 0 2rem 2rem;
+            margin-bottom: 2rem;
+        }
+        /* Карточки */
+        .card {
+            border: none;
+            border-radius: 1.25rem;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15) !important;
+        }
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .card:hover .card-img-top {
+            transform: scale(1.02);
+        }
+        /* Кнопки */
+        .btn {
+            border-radius: 2rem;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #1e3a8a;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #0f2b6d;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn-outline-primary {
+            border-radius: 2rem;
+        }
+        /* Формы */
+        .form-control, .form-select {
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+            padding: 0.7rem 1rem;
+            transition: all 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #1e3a8a;
+            box-shadow: 0 0 0 0.2rem rgba(30,58,138,0.25);
+        }
+        /* Таблицы */
+        .table {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .table thead tr {
+            background-color: #f1f5f9;
+        }
+        /* Футер */
+        .footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            margin-top: 3rem;
+            padding: 2rem 0;
+        }
+        .footer a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer a:hover {
+            color: white;
+        }
+        /* Бейджи статусов */
+        .badge-status {
+            padding: 0.4em 0.8em;
+            border-radius: 2rem;
+            font-weight: 500;
+        }
+        body.vision-mode {
+            background: #000 !important;
+            color: #ff0 !important;
+        }
+        body.vision-mode a, body.vision-mode button {
+            color: #ff0 !important;
+            border-color: #ff0 !important;
+        }
+        body.vision-mode .card, body.vision-mode .navbar {
+            background: #000 !important;
+        }
+        /* Общие стили для версии слабовидящих */
+        body.vision-mode,
+        body.vision-mode * {
+            background-color: #000 !important;
+            color: #ff0 !important;
+            border-color: #ff0 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+
+        /* Но для кнопок и ссылок оставляем жёлтый цвет, а фон кнопок делаем чёрным */
+        body.vision-mode a,
+        body.vision-mode button,
+        body.vision-mode .btn,
+        body.vision-mode .btn-primary,
+        body.vision-mode .btn-outline-primary,
+        body.vision-mode .btn-outline-secondary,
+        body.vision-mode .btn-link {
+            color: #ff0 !important;
+            background-color: #000 !important;
+            border: 1px solid #ff0 !important;
+        }
+
+        body.vision-mode .btn-primary:hover,
+        body.vision-mode .btn-outline-primary:hover {
+            background-color: #ff0 !important;
+            color: #000 !important;
+        }
+
+        /* Ссылки при наведении и фокусе */
+        body.vision-mode a:hover,
+        body.vision-mode a:focus {
+            color: #000 !important;
+            background-color: #ff0 !important;
+        }
+
+        /* Поля ввода, селекты, текстовые области */
+        body.vision-mode input,
+        body.vision-mode textarea,
+        body.vision-mode select,
+        body.vision-mode .form-control,
+        body.vision-mode .form-select {
+            background-color: #000 !important;
+            color: #ff0 !important;
+            border: 1px solid #ff0 !important;
+        }
+
+        body.vision-mode input:focus,
+        body.vision-mode textarea:focus,
+        body.vision-mode select:focus {
+            outline: 2px solid #ff0 !important;
+            background-color: #000 !important;
+        }
+
+        /* Таблицы */
+        body.vision-mode .table,
+        body.vision-mode .table th,
+        body.vision-mode .table td {
+            background-color: #000 !important;
+            color: #ff0 !important;
+            border-color: #ff0 !important;
+        }
+
+        /* Аккордеон */
+        body.vision-mode .accordion-button,
+        body.vision-mode .accordion-item,
+        body.vision-mode .accordion-body {
+            background-color: #000 !important;
+            color: #ff0 !important;
+            border-color: #ff0 !important;
+        }
+
+        /* Карточки */
+        body.vision-mode .card,
+        body.vision-mode .card-header,
+        body.vision-mode .card-footer {
+            background-color: #000 !important;
+            color: #ff0 !important;
+            border-color: #ff0 !important;
+        }
+
+        /* Навбар */
+        body.vision-mode .navbar,
+        body.vision-mode .navbar-nav .nav-link {
+            background-color: #000 !important;
+            color: #ff0 !important;
+        }
+
+        body.vision-mode .navbar-brand {
+            color: #ff0 !important;
+        }
+
+        /* Бейджи и выпадающие списки */
+        body.vision-mode .badge,
+        body.vision-mode .dropdown-menu {
+            background-color: #000 !important;
+            color: #ff0 !important;
+            border: 1px solid #ff0 !important;
+        }
+
+        /* Футер */
+        body.vision-mode footer,
+        body.vision-mode .footer {
+            background-color: #000 !important;
+            color: #ff0 !important;
+        }
+
+        /* Модальные окна и алерты */
+        body.vision-mode .modal-content,
+        body.vision-mode .alert {
+            background-color: #000 !important;
+            color: #ff0 !important;
+            border-color: #ff0 !important;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-gradient navbar-dark py-2">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'index' %}">
+            <i class="bi bi-heart-pulse-fill me-2"></i>Valetudo
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-2">
+                <li class="nav-item"><a class="nav-link" href="{% url 'index' %}"><i class="bi bi-house-door"></i> Главная</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'tape' %}"><i class="bi bi-newspaper"></i> Лента</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'doctor_list' %}"><i class="bi bi-person-badge"></i> Специалисты</a></li>
+                {% if user.is_authenticated %}
+                    {% if user.is_superuser %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin_appointments' %}"><i class="bi bi-shield-lock"></i> Записи</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard' %}"><i class="bi bi-bar-chart-steps"></i> Статистика</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'moderate_comments' %}"><i class="bi bi-chat-square-quote"></i> Комментарии</a></li>
+                    {% else %}
+                     <li class="nav-item"><a class="nav-link" href="{% url 'my_appointments' %}"><i class="bi bi-calendar-check"></i> Мои записи</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'health_diary' %}"><i class="bi bi-heart-pulse"></i> Дневник здоровья</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link btn btn-outline-light btn-sm px-3" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Выход</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link btn btn-light text-primary btn-sm px-3" href="{% url 'login' %}"><i class="bi bi-key"></i> Вход</a></li>
+                    <li class="nav-item"><a class="nav-link btn btn-outline-light btn-sm px-3" href="{% url 'register' %}"><i class="bi bi-person-plus"></i> Регистрация</a></li>
+                {% endif %}
+            </ul>
+                 <button id="vision-toggle" class="btn btn-sm btn-outline-light"><i class="bi bi-eye"></i> Версия для слабовидящих</button>
+        </div>
+    </div>
+</nav>
+
+<main class="mb-4">
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container text-center">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <h5><i class="bi bi-heart-pulse"></i> Valetudo</h5>
+                <p class="small">Забота о вашем здоровье – достоверно, современно, доступно.</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h6>Разделы</h6>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'tape' %}">Статьи</a></li>
+                    <li><a href="{% url 'doctor_list' %}">Врачи</a></li>
+                    <li><a href="#">О проекте</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h6>Контакты</h6>
+                <p class="small"><i class="bi bi-envelope"></i> info@valetudo.ru</p>
+                <p class="small"><i class="bi bi-telephone"></i> +7 (495) 123-45-67</p>
+            </div>
+        </div>
+        <hr class="my-2 bg-secondary">
+        <p class="small mt-2">&copy; 2025 Valetudo. Все права защищены.</p>
+    </div>
+</footer>
+<script>
+    document.getElementById('vision-toggle').addEventListener('click', () => {
+        document.body.classList.toggle('vision-mode');
+        localStorage.setItem('vision-mode', document.body.classList.contains('vision-mode'));
+    });
+    if (localStorage.getItem('vision-mode') === 'true') document.body.classList.add('vision-mode');
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

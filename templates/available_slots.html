@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Доступное время{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="card shadow-sm border-0 rounded-4 p-4">
+        <h2><i class="bi bi-clock-history text-primary"></i> Запись к врачу</h2>
+        <p class="lead">{{ doctor.get_full_name }} – {{ doctor.specialization }}</p>
+        <hr>
+        {% if slots %}
+            {% regroup slots by date as slots_by_date %}
+            <div class="accordion" id="slotsAccordion">
+                {% for group in slots_by_date %}
+                    <div class="accordion-item border-0 mb-3">
+                        <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                            <button class="accordion-button collapsed rounded-4 shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ forloop.counter }}" aria-expanded="false" aria-controls="collapse{{ forloop.counter }}">
+                                {{ group.grouper|date:"l, d.m.Y" }}
+                                <span class="badge bg-primary rounded-pill ms-2">{{ group.list|length }} слота</span>
+                            </button>
+                        </h2>
+                        <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse" data-bs-parent="#slotsAccordion">
+                            <div class="accordion-body">
+                                <div class="row g-3">
+                                    {% for slot in group.list %}
+                                        <div class="col-md-4 col-lg-3">
+                                            <a href="{% url 'book_appointment' doctor.id %}?date={{ slot.date|date:'Y-m-d' }}&time={{ slot.time|time:'H:i' }}" class="text-decoration-none">
+                                                <div class="card text-center border-0 shadow-sm h-100">
+                                                    <div class="card-body">
+                                                        <i class="bi bi-calendar-check fs-3 text-primary"></i>
+                                                        <p class="mb-0 fw-bold">{{ slot.time|time:"H:i" }}</p>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info rounded-4">На ближайшие дни свободных слотов нет.</div>
+        {% endif %}
+        <a href="{% url 'doctor_list' %}" class="btn btn-secondary mt-4 rounded-pill align-self-start">← Назад к врачам</a>
+    </div>
+</div>
+{% endblock %}

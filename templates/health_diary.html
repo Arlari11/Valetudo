@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Дневник здоровья | Valetudo{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="mb-4"><i class="bi bi-heart-pulse-fill text-primary me-2"></i>Дневник здоровья</h2>
+    
+    <!-- Форма добавления/редактирования -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-primary text-white rounded-top-4">
+            <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Новая запись</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.date.label }}</label>
+                        {{ form.date }}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.weight.label }}</label>
+                        {{ form.weight }}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.systolic.label }}</label>
+                        {{ form.systolic }}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.diastolic.label }}</label>
+                        {{ form.diastolic }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.pulse.label }}</label>
+                        {{ form.pulse }}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.blood_sugar.label }}</label>
+                        {{ form.blood_sugar }}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.well_being.label }}</label>
+                        {{ form.well_being }}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">{{ form.sleep_hours.label }}</label>
+                        {{ form.sleep_hours }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">{{ form.notes.label }}</label>
+                    {{ form.notes }}
+                </div>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-save"></i> Сохранить запись
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Графики -->
+    {% if dates %}
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-light">
+            <h5><i class="bi bi-graph-up"></i> Динамика показателей (последние 30 дней)</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="weightChart" height="100"></canvas>
+            <canvas id="bpChart" height="100" class="mt-4"></canvas>
+            <canvas id="pulseSugarChart" height="100" class="mt-4"></canvas>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Таблица записей -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-light">
+            <h5><i class="bi bi-table"></i> История записей</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Дата</th>
+                            <th>Вес (кг)</th>
+                            <th>Давление</th>
+                            <th>Пульс</th>
+                            <th>Сахар</th>
+                            <th>Самочувствие</th>
+                            <th>Сон (ч)</th>
+                            <th>Заметки</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.date|date:"d.m.Y" }}</td>
+                            <td>{{ record.weight|default:"—" }}</td>
+                            <td>{% if record.systolic %}{{ record.systolic }}/{{ record.diastolic }}{% else %}—{% endif %}</td>
+                            <td>{{ record.pulse|default:"—" }}</td>
+                            <td>{{ record.blood_sugar|default:"—" }}</td>
+                            <td>{{ record.get_well_being_display|default:"—" }}</td>
+                            <td>{{ record.sleep_hours|default:"—" }}</td>
+                            <td>{{ record.notes|truncatewords:5 }}</td>
+                            <td>
+                                <a href="{% url 'health_record_delete' record.id %}" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Удалить запись за {{ record.date|date:"d.m.Y" }}?')">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="9" class="text-center py-4">Нет записей. Добавьте первую!</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if dates %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const dates = {{ dates|safe }};
+    const weights = {{ weights|safe }};
+    const systolic = {{ systolic_list|safe }};
+    const diastolic = {{ diastolic_list|safe }};
+    const pulse = {{ pulse_list|safe }};
+    const sugar = {{ sugar_list|safe }};
+
+    // График веса
+    new Chart(document.getElementById('weightChart'), {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{ label: 'Вес (кг)', data: weights, borderColor: 'blue', fill: false }]
+        },
+        options: { responsive: true }
+    });
+    // График давления
+    new Chart(document.getElementById('bpChart'), {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [
+                { label: 'Систолическое', data: systolic, borderColor: 'red', fill: false },
+                { label: 'Диастолическое', data: diastolic, borderColor: 'orange', fill: false }
+            ]
+        }
+    });
+    // Пульс и сахар
+    new Chart(document.getElementById('pulseSugarChart'), {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [
+                { label: 'Пульс (уд/мин)', data: pulse, borderColor: 'green', fill: false },
+                { label: 'Сахар (ммоль/л)', data: sugar, borderColor: 'purple', fill: false }
+            ]
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

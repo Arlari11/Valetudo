@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Наши врачи | Valetudo{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="mb-4"><i class="bi bi-person-badge-fill text-primary me-2"></i>Наши специалисты</h2>
+    <div class="row g-4">
+        {% for doctor in doctors %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm d-flex flex-column">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ doctor.get_full_name }}</h5>
+                        <p class="text-primary fw-semibold">{{ doctor.specialization }}</p>
+                        <p class="card-text small flex-grow-1">{{ doctor.bio }}</p>
+                        <div class="mt-auto">
+                            <a href="{% url 'available_slots' doctor.id %}" class="btn btn-outline-primary rounded-pill w-100">Выбрать время</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12"><p class="text-center">Врачи пока не добавлены.</p></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

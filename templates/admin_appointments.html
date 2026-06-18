@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление заявками | Valetudo{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2><i class="bi bi-clipboard-data-fill text-primary me-2"></i>Все записи пациентов</h2>
+        <a href="{% url 'index' %}" class="btn btn-outline-secondary rounded-pill">
+            <i class="bi bi-house-door"></i> На главную
+        </a>
+    </div>
+
+    {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle bg-white rounded-4 overflow-hidden shadow-sm">
+                <thead class="table-light">
+                    <tr class="text-nowrap">
+                        <th><i class="bi bi-person-badge"></i> Пациент</th>
+                        <th><i class="bi bi-stethoscope"></i> Врач</th>
+                        <th><i class="bi bi-calendar3"></i> Дата</th>
+                        <th><i class="bi bi-clock"></i> Время</th>
+                        <th><i class="bi bi-info-circle"></i> Статус</th>
+                        <th><i class="bi bi-gear"></i> Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in appointments %}
+                    <tr>
+                        <td>
+                            <span class="fw-semibold">{{ app.patient.get_full_name|default:app.patient.username }}</span><br>
+                            <small class="text-muted">{{ app.patient.email }}</small>
+                        </td>
+                        <td>
+                            {{ app.doctor.get_full_name }}<br>
+                            <small class="text-muted">{{ app.doctor.specialization }}</small>
+                        </td>
+                        <td class="text-nowrap">{{ app.date|date:"d.m.Y" }}</td>
+                        <td class="text-nowrap">{{ app.time|time:"H:i" }}</td>
+                        <td>
+                            {% if app.status == 'scheduled' %}
+                                <span class="badge bg-success rounded-pill px-3 py-2"><i class="bi bi-check-circle me-1"></i> Запланирован</span>
+                            {% elif app.status == 'completed' %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-2"><i class="bi bi-check-all me-1"></i> Проведён</span>
+                            {% elif app.status == 'cancelled' %}
+                                <span class="badge bg-danger rounded-pill px-3 py-2"><i class="bi bi-x-circle me-1"></i> Отменён</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2"><i class="bi bi-question-circle me-1"></i> {{ app.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">
+                            <a href="{% url 'admin_appointment_edit' app.id %}" class="btn btn-sm btn-outline-primary rounded-pill me-1">
+                                <i class="bi bi-pencil-square"></i> Ред.
+                            </a>
+                            {% if app.status == 'scheduled' %}
+                                <a href="{% url 'admin_appointment_cancel' app.id %}" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Отменить заявку пациента {{ app.patient.get_full_name|default:app.patient.username }}?');">
+                                    <i class="bi bi-trash3"></i> Отм.
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info rounded-4 shadow-sm text-center py-4">
+            <i class="bi bi-inbox fs-1"></i>
+            <p class="mb-0 mt-2">Нет ни одной записи.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

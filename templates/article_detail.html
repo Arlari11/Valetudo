@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} | Valetudo{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Статья -->
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                {% if article.featured_image %}
+                    <img src="{{ article.featured_image.url }}" class="card-img-top" alt="{{ article.title }}">
+                {% endif %}
+                <div class="card-body">
+                    <h1 class="display-6 fw-bold">{{ article.title }}</h1>
+                    <div class="d-flex justify-content-between text-muted mb-4">
+                        <span><i class="bi bi-person-circle"></i> {{ article.author.get_full_name|default:"Врач Valetudo" }}</span>
+                        <span><i class="bi bi-calendar3"></i> {{ article.created_at|date:"d.m.Y" }}</span>
+                    </div>
+                    <div class="article-content fs-5 lh-base">
+                        {{ article.content|linebreaks }}
+                    </div>
+                </div>
+            </div>
+
+           <!-- Блок комментариев -->
+<div class="mt-5">
+    <h3 class="border-bottom pb-2"><i class="bi bi-chat-dots-fill text-primary me-2"></i>Комментарии читателей</h3>
+
+    {% if comments %}
+        <div class="mt-4">
+            {% for comment in comments %}
+                <div class="card mb-3 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong class="fs-6">
+                                    <i class="bi bi-person-circle"></i> {{ comment.author.get_full_name|default:comment.author.username }}
+                                </strong>
+                                <span class="text-muted small ms-2">
+                                    {{ comment.created_at|date:"d.m.Y H:i" }}
+                                </span>
+                            </div>
+                        </div>
+                        <p class="mt-2 mb-0">{{ comment.text|linebreaksbr }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-light text-center rounded-4 py-4">
+            <i class="bi bi-chat-square-text fs-1 text-muted"></i>
+            <p class="mt-2 mb-0">Пока нет комментариев. Будьте первым!</p>
+        </div>
+    {% endif %}
+
+    <!-- Форма добавления комментария -->
+    {% if user.is_authenticated %}
+        <div class="card mt-4 border-0 shadow-sm rounded-4">
+            <div class="card-header bg-transparent border-0 pt-4">
+                <h5><i class="bi bi-pencil-square text-primary"></i> Оставить комментарий</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ form.text }}
+                        {% if form.text.errors %}
+                            <div class="text-danger small mt-1">{{ form.text.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-send me-1"></i> Отправить
+                    </button>
+                    <small class="text-muted ms-3">Комментарий будет опубликован после проверки модератором.</small>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info rounded-4 mt-4 text-center">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <a href="{% url 'login' %}?next={{ request.path }}" class="fw-semibold">Войдите</a> или
+            <a href="{% url 'register' %}">зарегистрируйтесь</a>, чтобы оставить комментарий.
+        </div>
+    {% endif %}
+</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

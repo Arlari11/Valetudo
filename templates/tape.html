@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Лента статей | Valetudo{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <h2><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Статьи о здоровье</h2>
+        {% if user.is_superuser %}
+            <a href="{% url 'article_create' %}" class="btn btn-success rounded-pill"><i class="bi bi-plus-lg"></i> Новая статья</a>
+        {% endif %}
+    </div>
+
+    <!-- Фильтр по категориям -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="category" class="form-label fw-semibold">Категория</label>
+                    <select name="category" id="category" class="form-select" onchange="this.form.submit()">
+                        <option value="">Все категории</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                                {{ cat.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary rounded-pill w-100">Применить</button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{% url 'tape' %}" class="btn btn-outline-secondary rounded-pill w-100">Сбросить</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список статей -->
+    <div class="row g-4">
+        {% for article in articles %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+<div class="card-img-top bg-primary d-flex align-items-center justify-content-center" style="height: 200px; background-color: #{% cycle 'e74c3c' '3498db' '2ecc71' 'f39c12' %} !important;">
+    <i class="bi {{ article.category.icon_class|default:'bi-journal-bookmark-fill' }}" style="font-size: 4rem; color: white;"></i>
+</div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between small text-muted mb-2">
+                            <span><i class="bi bi-person-circle"></i> {{ article.author.get_full_name|default:"Врач" }}</span>
+                            <span><i class="bi bi-calendar"></i> {{ article.created_at|date:"d.m.Y" }}</span>
+                        </div>
+                        <h5 class="card-title">{{ article.title|truncatechars:70 }}</h5>
+                        <p class="card-text">{{ article.short_description|truncatewords:20 }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center pb-3">
+                        <div>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'article_detail' slug=article.slug %}" class="btn btn-primary rounded-pill btn-sm">Читать →</a>
+                            {% else %}
+                                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-secondary rounded-pill btn-sm">Войдите, чтобы читать</a>
+                            {% endif %}
+                        </div>
+                        <div class="text-muted small">
+                            <i class="bi bi-chat"></i> {{ article.comments_count|default:0 }} отзывов
+                        </div>
+                    </div>
+                    {% if article.category %}
+                        <div class="card-footer bg-transparent border-0 pb-3 pt-0">
+                            <span class="badge bg-info text-dark">{{ article.category.name }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <p class="lead mt-2">Статей не найдено</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

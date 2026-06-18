@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Статистика | Valetudo{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="mb-4"><i class="bi bi-bar-chart-steps text-primary me-2"></i>Дашборд администратора</h2>
+
+    <!-- Карточки метрик -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Пациенты</h5>
+                    <h2 class="display-6">{{ total_patients }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Врачи</h5>
+                    <h2 class="display-6">{{ total_doctors }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Записи</h5>
+                    <h2 class="display-6">{{ total_appointments }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Статьи</h5>
+                    <h2 class="display-6">{{ total_articles }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- График динамики и круговая диаграмма статусов -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5><i class="bi bi-graph-up"></i> Динамика записей (последние 30 дней)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="appointmentsChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5><i class="bi bi-pie-chart"></i> Статусы записей</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Популярные статьи и загруженность врачей -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5><i class="bi bi-star-fill text-warning"></i> Популярные статьи (по отзывам)</h5>
+                </div>
+                <div class="card-body">
+                    {% if popular_articles %}
+                        <ul class="list-group list-group-flush">
+                            {% for article in popular_articles %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a href="{% url 'article_detail' slug=article.slug %}" target="_blank">{{ article.title|truncatechars:50 }}</a>
+                                    <span class="badge bg-primary rounded-pill">{{ article.comments_count }} отзывов</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">Нет данных</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5><i class="bi bi-person-badge"></i> Загруженность врачей (активные записи)</h5>
+                </div>
+                <div class="card-body">
+                    {% if busy_doctors %}
+                        <ul class="list-group list-group-flush">
+                            {% for doctor in busy_doctors %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ doctor.get_full_name }} ({{ doctor.specialization }})
+                                    <span class="badge bg-success rounded-pill">{{ doctor.appointment_count }} записей</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">Нет активных записей</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // График динамики записей
+    const ctx = document.getElementById('appointmentsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_dates|safe }},
+            datasets: [{
+                label: 'Количество записей',
+                data: {{ chart_counts|safe }},
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: true }
+    });
+
+    // Круговая диаграмма статусов
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    const statusLabels = {{ status_labels_list|safe }};
+    const statusCounts = {{ status_counts_list|safe }};
+    new Chart(statusCtx, {
+        type: 'pie',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusCounts,
+                backgroundColor: ['#10b981', '#6b7280', '#ef4444', '#f59e0b']
+            }]
+        }
+    });
+</script>
+{% endblock %}
